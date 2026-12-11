@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metodologia — Journal Finder BR</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+      color: #fff;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    header h1 { margin: 0 0 0.35rem; font-size: 1.7rem; }
+    header p { margin: 0; opacity: 0.92; }
+    main { padding: 1.5rem 0 3rem; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: 0.45rem; }
+    .back-link {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;">
+      <div>
+        <h1>Metodologia e Transparência dos Dados</h1>
+        <p>Como coletamos, cruzamos e ranqueamos os periódicos científicos brasileiros no Journal Finder BR.</p>
+      </div>
+      <a href="./index.html" class="back-link">Voltar ao buscador</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>1. Cobertura atual da base (em tempo real)</h2>
+      <p style="color:var(--muted);margin-top:0;">Transparência sobre quantos periódicos possuem cada indicador preenchido ou ausente nesta versão:</p>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-box"><div class="stat-num">—</div><div class="stat-label">Carregando...</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Fontes de dados</h2>
+      <ul>
+        <li><strong>OpenAlex (API pública):</strong> catálogo de periódicos editados no Brasil (<code>country_code:BR</code>), área temática, tópicos, indicador de impacto de 2 anos (<code>2yr_mean_citedness</code>), status de Acesso Aberto e títulos/resumos dos artigos mais recentes.</li>
+        <li><strong>CAPES — Qualis Periódicos 2021–2024:</strong> cruzamento por ISSN a partir da planilha oficial exportada da Plataforma Sucupira (<code>qualis_2021_2024.xlsx</code>).</li>
+        <li><strong>Subsídios CAPES e Institucionais:</strong> identificação de editoras participantes dos Acordos Transformativos da CAPES (PADICT / Portaria nº 224/2026) e sinalização de revistas pagas para consulta de apoio via PROAP/PPG ou editais da instituição de vínculo.</li>
+        <li><strong>Prazos de decisão e aceite:</strong> cálculo da mediana em dias entre submissão (<code>received</code>) e aceite (<code>accepted</code>) via SciELO ArticleMeta e PubMed E-utilities, com complemento do tempo médio até publicação informado no DOAJ.</li>
+        <li><strong>Chamadas abertas:</strong> varredura automatizada (<em>em preparação</em>) focada apenas em periódicos, apontando para a página oficial da revista.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>3. Critérios de ranqueamento</h2>
+      <ul>
+        <li><strong>Aderência pelo resumo (TF-IDF bilíngue):</strong> o título e o resumo inseridos são comparados com o nome, tópicos e resumos recentes de cada periódico, dando maior peso a termos específicos da área e com expansão automática PT &rarr; EN.</li>
+        <li><strong>Pesos pelo momento do pesquisador:</strong> o usuário ajusta a prioridade entre aderência temática, Qualis/impacto e rapidez de decisão (<em>Equilibrado</em>, <em>Urgência</em>, <em>Meta PPG</em> ou <em>Sem verba</em>).</li>
+        <li><strong>Completude dos indicadores:</strong> periódicos com mais indicadores ausentes (sem Qualis, sem prazo de decisão ou sem resumos recentes) são posicionados ao <strong>final da lista</strong>.</li>
+        <li><strong>Limite inicial:</strong> são exibidas as <strong>10 revistas mais bem ranqueadas</strong>, com opção de expandir para visualizar mais resultados.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    async function loadStats() {
+      const grid = document.getElementById("statsGrid");
+      try {
+        const [jResp, cResp] = await Promise.all([
+          fetch("./data/journals.json"),
+          fetch("./data/calls.json"),
+        ]);
+        const jData = await jResp.json();
+        const cData = await cResp.json();
+        const journals = jData.journals || [];
+        const calls = cData.calls || [];
+
+        const total = journals.length;
+        const noQualis = journals.filter((j) => Object.keys(j.qualis_2021_2024 || j.qualis || {}).length === 0).length;
+        const noDecisionDays = journals.filter((j) => !j.median_decision_days).length;
+        const noCorpus = journals.filter((j) => !(j.recent_corpus || "").trim()).length;
+        const noApcInfo = journals.filter((j) => !j.free_to_publish && !j.apc_usd && !j.apc_brl).length;
+
+        const items = [
+          { num: total, label: "Periódicos brasileiros indexados" },
+          { num: noQualis, label: "Sem dados de Qualis 2021–2024" },
+          { num: noDecisionDays, label: "Sem dados de prazo de decisão" },
+          { num: noCorpus, label: "Sem resumos recentes indexados" },
+          { num: noApcInfo, label: "Sem valor de taxa/APC informado" },
+          { num: calls.length, label: "Chamadas abertas cadastradas" },
+        ];
+
+        grid.innerHTML = items.map((it) => `
+          <div class="stat-box">
+            <div class="stat-num">${it.num}</div>
+            <div class="stat-label">${it.label}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        grid.innerHTML = `<div class="stat-box"><div class="stat-num">Erro</div><div class="stat-label">Não foi possível ler data/journals.json</div></div>`;
+      }
+    }
+    loadStats();
+  </script>
+</body>
+</html>
+
