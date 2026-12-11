@@ -728,14 +728,23 @@
 
     async function init() {
       try {
-        const [jResp, cResp] = await Promise.all([
-          fetch("./data/journals.json"),
-          fetch("./data/calls.json"),
-        ]);
+        const jResp = await fetch("./data/journals.json");
+        if (!jResp.ok) {
+          throw new Error(`HTTP ${jResp.status} ao buscar ./data/journals.json`);
+        }
         const jJson = await jResp.json();
-        const cJson = await cResp.json();
         journalsData = jJson.journals || [];
-        callsData = cJson.calls || [];
+
+        try {
+          const cResp = await fetch("./data/calls.json");
+          if (cResp.ok) {
+            const cJson = await cResp.json();
+            callsData = cJson.calls || [];
+          }
+        } catch (_) {
+          callsData = [];
+        }
+
         idfMap = buildIdfIndex(journalsData);
 
         const areaSelect = document.getElementById("areaSelect");
@@ -751,8 +760,11 @@
         document.getElementById("results").innerHTML =
           `<div class="empty">Cole o título e o resumo do seu artigo acima para ver as revistas brasileiras mais aderentes.</div>`;
       } catch (err) {
+        const hint = window.location.protocol === "file:"
+          ? "Você abriu via file:// — rode um servidor local (python3 -m http.server)."
+          : "Verifique se a pasta data/ (com journals.json) foi enviada para o repositório no GitHub.";
         document.getElementById("metaBar").textContent =
-          "Erro ao carregar data/journals.json. Se estiver abrindo via file://, rode um servidor local (python3 -m http.server).";
+          `Erro ao carregar data/journals.json (${err.message}). ${hint}`;
       }
     }
 
