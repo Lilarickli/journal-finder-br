@@ -1,0 +1,40 @@
+name: Atualizar base de periódicos (OpenAlex)
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Toda segunda-feira às 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Playwright para coletar chamadas (tipo=Periódico)
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Coletar periódicos brasileiros e chamadas abertas
+        run: |
+          python3 scripts/fetch_data.py
+          python3 scripts/fetch_decision_times.py
+          python3 scripts/fetch_calls.py
+
+      - name: Salvar atualização no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/journals.json data/calls.json
+          git diff --staged --quiet || (git commit -m "chore: atualizar base de periódicos e chamadas" && git push)
+
