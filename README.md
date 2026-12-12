@@ -34,18 +34,3 @@ python3 scripts/fetch_decision_times.py
 python3 scripts/fetch_calls.py
 ```
 
-## Publicar de graça no GitHub + GitHub Pages
-
-### Usando o GitHub CLI (`gh`)
-```bash
-gh repo create journal-finder-br --public --source=. --remote=origin --push
-gh api -X POST repos/:owner/journal-finder-br/pages -f source[branch]=main -f source[path]=/
-gh workflow run "Atualizar base de periódicos (OpenAlex)"
-```
-
-### Ou pelo navegador
-1. Crie um repositório público no GitHub chamado `journal-finder-br` e envie esta pasta (`git push -u origin main`).
-2. Em **Settings** -> **Pages**, selecione a branch **`main`** e a pasta **`/ (root)`** e clique em **Save**.
-3. Na aba **Actions**, execute **Atualizar base de periódicos (OpenAlex)** para atualizar os dados automaticamente.
-
-Seu site ficará no ar gratuitamente em `https://SEU_USUARIO.github.io/journal-finder-br/`.
